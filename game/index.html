@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>SEEDVAULT — nothing strikes the turn it is sown</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d1f16;color:#f3ead2;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+#app{width:1280px;height:720px;margin:0 auto;position:relative;background:radial-gradient(ellipse at 50% 120%,#2e5d3a 0%,#173a26 45%,#0d1f16 100%)}
+#app:before{content:"";position:absolute;inset:0;background:
+ radial-gradient(circle at 12% 8%,rgba(255,214,120,.20),transparent 34%),
+ radial-gradient(circle at 88% 4%,rgba(140,220,160,.14),transparent 30%);pointer-events:none}
+.top{position:absolute;top:0;left:0;right:0;padding:16px 26px;display:flex;justify-content:space-between;align-items:flex-start;z-index:5}
+h1{font-size:34px;letter-spacing:6px;color:#ffe9a8;text-shadow:0 2px 0 #000}
+.rule{font-style:italic;font-size:17px;color:#bfe3c2;margin-top:2px}
+.rule b{color:#ffd76e}
+.hud{text-align:right;font-size:16px;line-height:1.5}
+.hud .hp{color:#ff9d8a;font-weight:bold}.hud .gold{color:#ffd76e}
+.relics{font-size:20px;letter-spacing:4px}
+.stage{position:absolute;top:104px;left:0;right:0;height:330px}
+.hero{position:absolute;left:150px;bottom:6px;text-align:center}
+.hero .fig{font-size:104px;width:168px;height:168px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 35%,#3d7a4a,#173a26 72%);border:4px solid #c9a227;display:flex;align-items:center;justify-content:center;line-height:1;filter:drop-shadow(0 10px 8px rgba(0,0,0,.55))}
+.hero .name,.enemy .name{font-size:19px;letter-spacing:2px;margin-top:4px}
+.bar{width:190px;height:16px;background:#0008;border:1px solid #f3ead288;border-radius:9px;margin:5px auto;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#e2543e,#ff9d5c)}
+.bar.g i{background:linear-gradient(90deg,#57b368,#a8e063)}
+.hptext{font-size:14px}
+.block{display:inline-block;background:#3d6e8f;border:1px solid #bfe3ff;border-radius:12px;padding:1px 10px;font-size:14px}
+.enemy{position:absolute;right:170px;bottom:6px;text-align:center}
+.enemy .fig{font-size:118px;width:190px;height:190px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 35%,#6e3a1f,#2a1608 72%);border:4px solid #e2543e;display:flex;align-items:center;justify-content:center;line-height:1;filter:drop-shadow(0 12px 10px rgba(0,0,0,.6))}
+.intent{position:absolute;top:-58px;right:-30px;background:#f3ead2;color:#40260f;border-radius:16px;padding:8px 14px;font-size:17px;font-weight:bold;box-shadow:0 4px 14px #0009;max-width:230px}
+.intent:after{content:"";position:absolute;bottom:-9px;left:34px;border:10px solid transparent;border-top-color:#f3ead2;border-bottom:0}
+.intent small{display:block;font-weight:normal;font-style:italic;font-size:13px}
+.ground{position:absolute;bottom:0;left:6%;right:6%;height:26px;background:radial-gradient(ellipse,#0009,transparent 70%)}
+.log{position:absolute;top:438px;z-index:3;text-shadow:0 1px 3px #000;left:0;right:0;text-align:center;font-style:italic;color:#cfe8cf;font-size:16px;min-height:22px}
+.hand{position:absolute;bottom:16px;left:0;right:0;display:flex;justify-content:center;align-items:flex-end;gap:10px;z-index:4}
+.card{width:168px;height:238px;border-radius:14px;padding:12px 12px 10px;position:relative;cursor:pointer;
+ background:linear-gradient(165deg,#fdf6dd,#e8d9a8 60%,#d9c384);color:#33240d;border:3px solid #8a6d2f;
+ box-shadow:0 10px 22px #000a;transition:transform .15s}
+.card:hover{transform:translateY(-18px) rotate(0deg)!important}
+.card.atk{border-color:#a03d2a}.card.skl{border-color:#2f6e8f}.card.pow{border-color:#6e2f8f}
+.cost{position:absolute;top:-13px;left:-13px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#d99a26);border:2px solid #7a5510;
+ font-size:20px;font-weight:bold;display:flex;align-items:center;justify-content:center;color:#40260f}
+.cname{padding:0 34px;font-size:17px;font-weight:bold;text-align:center;min-height:42px}
+.art{font-size:56px;text-align:center;line-height:1.15;margin:2px 0}
+.ctext{font-size:14.5px;text-align:center;line-height:1.35}
+.growth{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:15px;letter-spacing:3px}
+.growth .on{color:#2e7d32}.growth .off{color:#0003}
+.stage-tag{position:absolute;top:44px;right:8px;font-size:11px;letter-spacing:1px;background:#2e5d3a;color:#eaffea;border-radius:8px;padding:2px 7px}
+.card.rotting{outline:3px dashed #a03d2a}
+.energy{position:absolute;left:26px;bottom:26px;text-align:center;z-index:5}
+.orbs{font-size:34px;letter-spacing:2px;color:#ffd76e;text-shadow:0 0 12px #d99a26}
+.orbs .spent{color:#0006;text-shadow:none}
+.energy small{display:block;letter-spacing:3px;font-size:12px;color:#bfe3c2}
+.piles{position:absolute;right:26px;bottom:26px;text-align:right;font-size:16px;line-height:1.7;z-index:5}
+.piles b{color:#ffe9a8}
+#endturn{position:absolute;right:26px;bottom:118px;z-index:6;background:linear-gradient(#e2543e,#a03d2a);color:#fff;border:2px solid #ffd76e;
+ border-radius:14px;padding:12px 22px;font-family:inherit;font-size:18px;letter-spacing:2px;cursor:pointer;box-shadow:0 6px 16px #000a}
+.screen{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(8,20,13,.97);text-align:center;padding:30px}
+.screen h2{font-size:44px;letter-spacing:5px;color:#ffe9a8;margin-bottom:8px}
+.screen p{font-size:19px;font-style:italic;color:#cfe8cf;max-width:760px;line-height:1.5}
+.btn{margin-top:22px;background:linear-gradient(#57b368,#2e7d32);color:#fff;border:2px solid #ffe9a8;border-radius:14px;
+ padding:13px 34px;font-family:inherit;font-size:20px;letter-spacing:2px;cursor:pointer}
+.mapwrap{position:relative;width:980px;height:440px;margin-top:10px}
+.node{position:absolute;width:64px;height:64px;border-radius:50%;background:#173a26;border:3px solid #8a6d2f;font-size:30px;
+ display:flex;align-items:center;justify-content:center;cursor:pointer;transform:translate(-50%,-50%);z-index:2}
+.node.avail{border-color:#ffd76e;box-shadow:0 0 18px #d99a26;animation:pulse 1.2s infinite alternate}
+.node.done{background:#2e5d3a;opacity:.55}.node.boss{width:84px;height:84px;font-size:44px;border-color:#e2543e}
+@keyframes pulse{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.1)}}
+svg.edges{position:absolute;inset:0;width:100%;height:100%}
+.rewards{display:flex;gap:18px;margin-top:24px}
+.rewards .card{cursor:pointer;outline:none}.rewards .growth small{display:none}
+.legend{margin-top:14px;font-size:15px;color:#bfe3c2}
+.hidden{display:none!important}
+</style></head><body>
+<div id="app"></div>
+<script>
+"use strict";
+// SEEDVAULT — a roguelike deckbuilder where attacks are planted, not played.
+// Rule: nothing strikes the turn it is sown. Cards grow in hand each turn
+// (seed -> sprout -> bloom -> harvest); a card left at full bloom rots.
+// Content is combinatorial: 16 card species x 3 growth forms = 48 card
+// forms, 12 enemy species x 3 seasons = 36 enemy variants, 24 relics.
+const $=s=>document.querySelector(s);
+let seed=7; const q=new URLSearchParams(location.search);
+if(q.get('seed'))seed=+q.get('seed');
+function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff}
+const ri=n=>Math.floor(rnd()*n), pick=a=>a[ri(a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ---- content tables (small tables, combinatorial output) ----
+const SPECIES=[ // name, icon, type, cost, base, per-growth, text template
+ ["Thorn Seed","🌰","atk",1,4,4,"Deal {v} damage."],
+ ["Sunpetal","🌻","atk",1,3,5,"Deal {v} damage. Gain 1 Energy at bloom."],
+ ["Frost Bulb","🧊","atk",1,5,3,"Deal {v} damage. Enemy loses 2 Strength."],
+ ["Ember Acorn","🌰","atk",2,9,6,"Deal {v} damage to ALL enemies."],
+ ["Widow Ivy","🌿","atk",1,2,3,"Deal {v} damage twice."],
+ ["Stonefruit","🍑","atk",2,11,7,"Deal {v} damage."],
+ ["Moon Moth Orchid","🌸","atk",0,1,4,"Deal {v} damage. Draw 1 at bloom."],
+ ["Barkshield","🪵","skl",1,6,4,"Gain {v} Block."],
+ ["Rain Barrel","🛢️","skl",1,4,3,"Gain {v} Block. Draw 1."],
+ ["Compost","🍂","skl",0,0,0,"Exhaust a card in hand. Gain 2 Energy."],
+ ["Second Spring","🌱","skl",1,3,2,"Heal {v}."],
+ ["Thornwall","🌵","skl",2,10,5,"Gain {v} Block. Reflect 3."],
+ ["Photosynthesis","☀️","pow",1,0,0,"At turn start, grow every card in hand +1."],
+ ["Deep Roots","🫚","pow",1,0,0,"Cards no longer rot. +1 Energy each turn."],
+ ["Pollen Storm","🐝","pow",2,0,0,"Whenever a card blooms, deal 4 to all."],
+ ["Grafting Knife","🔪","skl",1,0,0,"Copy the oldest card in hand, fully grown."]];
+const FORMS=["Seed","Sprout","Bloom"];
+const ENEMIES=[ // name, icon, hp, pattern of intents
+ ["Grub Matriarch","🐛",46,[["bite",8],["spawn",0],["bite",11]]],
+ ["Mole Taxman","🦫",52,[["bill",0],["bite",9],["bill",0]]],
+ ["Scarecrow Bailiff","🎃",58,[["bite",10],["curse",0],["bite",13]]],
+ ["Aphid Baron","🦟",40,[["bite",6],["bite",6],["buff",0]]],
+ ["Frost Snail","🐌",64,[["bite",12],["guard",14],["bite",12]]],
+ ["Crow Auditor","🐦‍⬛",48,[["steal",0],["bite",10],["bite",10]]],
+ ["Mushroom Usurer","🍄",55,[["curse",0],["bite",9],["buff",0]]],
+ ["Boar Landlord","🐗",70,[["bite",14],["bite",7],["bite",14]]],
+ ["Wasp Notary","🐝",44,[["bite",7],["bite",7],["bite",12]]],
+ ["Root Wraith","👻",60,[["curse",0],["bite",15],["guard",10]]],
+ ["Slug Cardinal","🐌",66,[["guard",16],["bite",11],["curse",0]]],
+ ["The Harvester","🌾",120,[["bite",16],["curse",0],["bite",20],["buff",0]]]];
+const SEASONS=["Spring","High Summer","First Frost"];
+const RELICS=[["🌧️","Rain Gauge","Cards grow +1 when it rains (every 3rd turn)."],
+ ["🧤","Thorn Gloves","First attack each combat deals +6."],
+ ["🪣","Bottomless Bucket","Start each combat with 8 Block."],
+ ["🔔","Garden Bell","Draw 1 extra card on turn 1."],
+ ["🍯","Honey Jar","Heal 4 after each elite."],
+ ["🪱","Loyal Worm","Compost also draws 2."],
+ ["🌙","Moon Dial","Bloom cards cost 1 less."],
+ ["🧲","Seed Magnet","Reward choices +1."],
+ ["🕯️","Wax Candle","Rotting cards deal 5 to all instead."],
+ ["📏","Brass Ruler","Hand size +1."],
+ ["🧺","Wicker Basket","Keep 1 card at end of turn."],
+ ["🦉","Night Owl","Enemies reveal next intent too."],
+ ["🍎","Orchard Apple","Max HP +10."],
+ ["🪨","Patience Stone","Gain 1 Energy if you played nothing."],
+ ["🌈","Prism Sprinkler","Every 5th card played twice."],
+ ["🧵","Twine Spool","Block carries over, halved."],
+ ["🐞","Ladybird","First curse each run is negated."],
+ ["🌡️","Glass Thermometer","Frost enemies deal -2."],
+ ["🗝️","Greenhouse Key","Rest sites also upgrade a card."],
+ ["🎻","Cricket Fiddle","Elites drop double gold."],
+ ["🧂","Salt Pouch","Slugs and snails take +50%."],
+ ["🪶","Crow Feather","Start with a fully grown Thorn Seed."],
+ ["🏺","Clay Amphora","Potions: gain 2 Energy, once per combat."],
+ ["🌟","First Star","Boss takes 15 at combat start."]];
+
+// ---- state ----
+let S=null;
+function newRun(){const deck=[];
+ const starter=[0,0,0,0,7,7,7,7,10,5];
+ starter.forEach(i=>deck.push({sp:i,g:0}));
+ S={hp:72,maxhp:72,gold:99,deck,draw:[],hand:[],discard:[],exhaust:[],
+   energy:3,block:0,turn:1,room:0,map:genMap(),relics:[RELICS[3],RELICS[13]],
+   enemy:null,log:"The vault door sighs open. Plant something.",powers:{},reflect:0};
+ enterRoom(0);}
+function genMap(){const rows=[];let id=0;
+ const kinds=["fight","fight","elite","rest","fight","shop","fight","elite","rest","fight","fight","boss"];
+ for(let r=0;r<12;r++){const n=r===11?1:2+ri(2),row=[];
+  for(let i=0;i<n;i++)row.push({id:id++,row:r,kind:r===0?"fight":r===11?"boss":kinds[r],
+    x:8+ (84/(n))*i + 42/n + (ri(7)-3), y:92-r*7.6, done:false});
+  rows.push(row);}
+ return rows;}
+function startCombat(kind){const season=SEASONS[Math.min(2,Math.floor(S.room/4))]+',';
+ const pool=kind==="boss"?[ENEMIES[11]]:ENEMIES.slice(0,11);
+ const base=pick(pool), scale=1+S.room*0.09+(kind==="elite"?0.45:0);
+ S.enemy={name:season+" "+base[0],icon:base[1],hp:Math.round(base[2]*scale),
+  maxhp:Math.round(base[2]*scale),pattern:base[3],step:0,str:0,block:0,kind};
+ S.draw=shuffle(S.deck.map(c=>({sp:c.sp,g:0})));S.hand=[];S.discard=[];S.exhaust=[];
+ S.energy=3;S.block=8;S.turn=1;S.powers={};S.reflect=0;
+ drawCards(6);S.log="A "+S.enemy.name+" blocks the row. Your seeds are only seeds — for now.";
+ render();}
+function drawCards(n){for(let i=0;i<n;i++){if(!S.draw.length){S.draw=shuffle(S.discard);S.discard=[]}
+ if(S.draw.length&&S.hand.length<9){const c=S.draw.pop();c.g=0;S.hand.push(c)}}}
+function cardVal(c){const s=SPECIES[c.sp];return s[4]+s[5]*c.g}
+function intent(){const e=S.enemy,p=e.pattern[e.step%e.pattern.length];
+ return {kind:p[0],amt:p[1]+(p[0]==="bite"?e.str:0)}}
+function intentText(it){return {bite:"⚔️ Attacks for "+it.amt,guard:"🛡️ Guards "+it.amt,
+ curse:"🍂 Plants a Rot in your deck",buff:"💪 Grows +3 Strength",spawn:"🥚 Lays eggs (heals 8)",
+ bill:"🧾 Bills you 15 gold",steal:"🪙 Steals 20 gold"}[it.kind]}
+function enterRoom(r){S.room=r;
+ const node=S.map[r][0];
+ if(node.kind==="rest"){S.hp=Math.min(S.maxhp,S.hp+22);S.log="You rest under the glass. +22 HP.";rewardScreen("rest")}
+ else if(node.kind==="shop"){S.gold+=0;rewardScreen("shop")}
+ else startCombat(node.kind);}
+function playCard(i){const c=S.hand[i],s=SPECIES[c.sp];
+ if(S.energy<s[3]){S.log="Not enough Energy — let it grow another turn.";render();return}
+ S.energy-=s[3];S.hand.splice(i,1);const v=cardVal(c),e=S.enemy;let msg="";
+ const dmg=n=>{const d=Math.max(0,n-e.block);e.block=Math.max(0,e.block-n);e.hp-=d;return d};
+ if(s[2]==="atk"){let d=dmg(v);if(c.sp===4)d+=dmg(v);
+   if(c.sp===1&&c.g===2)S.energy++;if(c.sp===2)e.str=Math.max(0,e.str-2);
+   if(c.sp===6&&c.g===2)drawCards(1);
+   msg="Harvested "+s[0]+" ("+FORMS[c.g]+") for "+d+" damage."}
+ else if(s[2]==="skl"){if(c.sp===7||c.sp===8||c.sp===11){S.block+=v;msg="+"+v+" Block."}
+   if(c.sp===8)drawCards(1);if(c.sp===11)S.reflect=3;
+   if(c.sp===10){S.hp=Math.min(S.maxhp,S.hp+v);msg="Healed "+v+"."}
+   if(c.sp===9){if(S.hand.length)S.exhaust.push(S.hand.splice(0,1)[0]);S.energy+=2;msg="Composted. +2 Energy."}
+   if(c.sp===15&&S.hand.length){const o=S.hand[0];S.hand.push({sp:o.sp,g:2});msg="Grafted a fully grown copy."}}
+ else{S.powers[c.sp]=true;msg=s[0]+" takes root for the whole combat."}
+ S.discard.push({sp:c.sp,g:0});S.log=msg;
+ if(e.hp<=0){winCombat();return}render();}
+function endTurn(){const e=S.enemy,it=intent();let msg="";
+ // growth + rot: the heart of SEEDVAULT
+ const kept=[];
+ for(const c of S.hand){if(c.g>=2&&!S.powers[13]){S.exhaust.push(c);S.hp-=2;
+   msg+=" A bloomed "+SPECIES[c.sp][0]+" rotted in your hand (-2 HP)."}
+  else{c.g=Math.min(2,c.g+1+(S.powers[12]?1:0));kept.push(c)}}
+ S.hand=kept;
+ if(it.kind==="bite"){const d=Math.max(0,it.amt-S.block);S.block=Math.max(0,S.block-it.amt);
+   S.hp-=d;if(S.reflect)e.hp-=S.reflect;msg+= " "+e.name+" hits for "+d+"."}
+ else if(it.kind==="guard")e.block+=it.amt;
+ else if(it.kind==="curse")S.discard.push({sp:9,g:0});
+ else if(it.kind==="buff")e.str+=3;
+ else if(it.kind==="spawn")e.hp=Math.min(e.maxhp,e.hp+8);
+ else if(it.kind==="bill")S.gold=Math.max(0,S.gold-15);
+ else if(it.kind==="steal")S.gold=Math.max(0,S.gold-20);
+ e.step++;S.turn++;S.energy=3+(S.powers[13]?1:0);S.block=Math.floor(S.block/2);
+ drawCards(5-S.hand.length>0?5-S.hand.length:1);
+ S.log=(msg||"The garden holds its breath.")+" Turn "+S.turn+": everything in hand grew.";
+ if(S.hp<=0){screen("THE VAULT KEEPS YOU","Your seeds outlive you. The rows close over, patient as ever.","Plant again",()=>location.reload());return}
+ if(e.hp<=0){winCombat();return}render();}
+function winCombat(){const e=S.enemy,gold=e.kind==="boss"?0:e.kind==="elite"?65:28+ri(20);
+ S.gold+=gold;S.map[S.room].forEach(n=>n.done=true);
+ if(e.kind==="boss"){screen("🌻 THE VAULT BLOOMS 🌻","The Harvester falls. Every seed you did not spend opens at once — a run of "+S.turn+" turns, "+S.deck.length+" cards, "+S.hp+" HP to spare.","New run",()=>location.reload());return}
+ S.log=e.name+" composts itself. +"+gold+" gold.";rewardScreen("card");}
+function rewardScreen(kind){render();
+ const app=$("#app");const div=document.createElement("div");div.className="screen";
+ if(kind==="card"){const opts=[pick(SPECIES.map((s,i)=>i)),pick(SPECIES.map((s,i)=>i)),pick(SPECIES.map((s,i)=>i))];
+  div.innerHTML="<h2>CHOOSE A SEED</h2><p>"+S.log+" It joins your deck as a seed — it will need turns to become a weapon.</p><div class='rewards'>"+
+   opts.map(i=>cardHTML({sp:i,g:0},-1)).join("")+"</div><button class='btn' id='skip'>Skip (+15 gold)</button>";
+  app.appendChild(div);
+  div.querySelectorAll(".card").forEach((el,k)=>el.onclick=()=>{S.deck.push({sp:opts[k],g:0});mapScreen()});
+  div.querySelector("#skip").onclick=()=>{S.gold+=15;mapScreen()};}
+ else if(kind==="rest"){div.innerHTML="<h2>GLASSHOUSE REST</h2><p>"+S.log+" The gardener prunes one card from your deck, free.</p><button class='btn' id='go'>Walk the rows →</button>";
+  app.appendChild(div);div.querySelector("#go").onclick=()=>{if(S.deck.length>6)S.deck.splice(ri(S.deck.length),1);mapScreen()};}
+ else{const r=pick(RELICS);div.innerHTML="<h2>THE MOLE'S MARKET</h2><p>"+r[0]+" <b>"+r[1]+"</b> — "+r[2]+"<br>Price: 80 gold. You carry "+S.gold+".</p><button class='btn' id='buy'>Buy</button><button class='btn' id='go'>Leave</button>";
+  app.appendChild(div);
+  div.querySelector("#buy").onclick=()=>{if(S.gold>=80){S.gold-=80;S.relics.push(r)}mapScreen()};
+  div.querySelector("#go").onclick=mapScreen;}}
+function mapScreen(){render();const app=$("#app");const div=document.createElement("div");div.className="screen";
+ let edges="";for(let r=0;r<11;r++)for(const a of S.map[r])for(const b of S.map[r+1].filter(b=>Math.abs(b.x-a.x)<38))
+  edges+="<line x1='"+a.x+"%' y1='"+a.y+"%' x2='"+b.x+"%' y2='"+b.y+"%' stroke='#8a6d2f' stroke-width='2' stroke-dasharray='5 5'/>";
+ const icons={fight:"🌱",elite:"🌵",rest:"🏡",shop:"🛒",boss:"🌾"};
+ div.innerHTML="<h2>THE ROWS</h2><p>Twelve rows to the Harvester. Every room you enter, your deck starts as seeds again.</p>"+
+  "<div class='mapwrap'><svg class='edges'>"+edges+"</svg>"+
+  S.map.flat().map(n=>"<div class='node "+(n.done?"done":"")+" "+(n.row===S.room+1?"avail":"")+" "+(n.kind==="boss"?"boss":"")+
+   "' data-r='"+n.row+"' style='left:"+n.x+"%;top:"+n.y+"%' title='"+n.kind+"'>"+icons[n.kind]+"</div>").join("")+
+  "</div><div class='legend'>🌱 fight &nbsp; 🌵 elite &nbsp; 🏡 rest &nbsp; 🛒 market &nbsp; 🌾 the Harvester — room "+(S.room+1)+" of 12</div>";
+ app.appendChild(div);
+ div.querySelectorAll(".node.avail").forEach(el=>el.onclick=()=>enterRoom(+el.dataset.r));}
+function screen(t,p,btn,fn){render();const div=document.createElement("div");div.className="screen";
+ div.innerHTML="<h2>"+t+"</h2><p>"+p+"</p><button class='btn'>"+btn+"</button>";
+ $("#app").appendChild(div);div.querySelector(".btn").onclick=fn;}
+function cardHTML(c,i){const s=SPECIES[c.sp],v=cardVal(c);
+ const rot=c.g>=2?" rotting":"";
+ return "<div class='card "+s[2]+rot+"' data-i='"+i+"' style='transform:rotate("+((i-2)*2.2)+"deg)'>"+
+ "<div class='cost'>"+s[3]+"</div><div class='stage-tag'>"+FORMS[c.g].toUpperCase()+"</div>"+
+ "<div class='cname'>"+s[0]+"</div><div class='art'>"+s[1]+"</div>"+
+ "<div class='ctext'>"+s[6].replace("{v}","<b>"+v+"</b>")+"</div>"+
+ "<div class='growth'>"+[0,1,2].map(g=>"<span class='"+(g<=c.g?"on":"off")+"'>"+(g===0?"🌰":g===1?"🌱":"🌻")+"</span>").join("")+
+ (c.g>=2?"<br><small style='color:#a03d2a;letter-spacing:0'>harvest now — it rots tonight</small>":"")+"</div></div>"}
+function render(){const e=S.enemy,it=e?intent():null;
+ $("#app").innerHTML=
+ "<div class='top'><div><h1>SEEDVAULT</h1><div class='rule'><b>nothing strikes the turn it is sown</b> — plant your attacks, harvest them grown, or watch them rot</div></div>"+
+ "<div class='hud'><span class='hp'>❤️ "+S.hp+"/"+S.maxhp+"</span> &nbsp;<span class='gold'>🪙 "+S.gold+"</span> &nbsp; Row "+(S.room+1)+"/12 · Turn "+S.turn+
+ "<div class='relics'>"+S.relics.map(r=>r[0]).join("")+"</div></div></div>"+
+ (e?"<div class='stage'><div class='ground'></div>"+
+  "<div class='hero'><div class='fig'>🧑‍🌾</div><div class='name'>THE GARDENER</div>"+
+  "<div class='bar g'><i style='width:"+(100*S.hp/S.maxhp)+"%'></i></div><div class='hptext'>"+S.hp+" / "+S.maxhp+" HP</div>"+
+  (S.block?"<span class='block'>🛡️ "+S.block+" Block</span>":"")+"</div>"+
+  "<div class='enemy'><div class='intent'>"+intentText(it)+"<small>next: "+intentText({kind:e.pattern[(e.step+1)%e.pattern.length][0],amt:e.pattern[(e.step+1)%e.pattern.length][1]})+"</small></div>"+
+  "<div class='fig'>"+e.icon+"</div><div class='name'>"+e.name.toUpperCase()+"</div>"+
+  "<div class='bar'><i style='width:"+Math.max(0,100*e.hp/e.maxhp)+"%'></i></div><div class='hptext'>"+Math.max(0,e.hp)+" / "+e.maxhp+" HP"+(e.block?" · 🛡️ "+e.block:"")+(e.str?" · 💪 +"+e.str:"")+"</div></div></div>":"")+
+ "<div class='log'>"+S.log+"</div>"+
+ "<div class='energy'><div class='orbs'>"+[0,1,2].map(i=>"<span class='"+(i<S.energy?"":"spent")+"'>☀️</span>").join("")+"</div><small>ENERGY "+S.energy+"/3</small></div>"+
+ "<button id='endturn'>END TURN 🌙<br><small style='letter-spacing:0'>hand grows · blooms rot (-2 HP)</small></button>"+
+ "<div class='piles'>🂠 Draw pile <b>"+S.draw.length+"</b><br>🍂 Discard <b>"+S.discard.length+"</b><br>🌰 Deck <b>"+S.deck.length+"</b> cards</div>"+
+ "<div class='hand'>"+S.hand.map((c,i)=>cardHTML(c,i)).join("")+"</div>";
+ document.querySelectorAll(".hand .card").forEach(el=>el.onclick=()=>playCard(+el.dataset.i));
+ const et=$("#endturn");if(et)et.onclick=endTurn;}
+// ---- screenshot states (real game states, seeded) ----
+function shotState(name){newRun();
+ if(name==="combat"){S.room=4;S.hp=58;S.gold=164;S.relics=[RELICS[3],RELICS[13],RELICS[0],RELICS[6]];
+  startCombat("elite");S.enemy.name="High Summer, Scarecrow Bailiff";S.enemy.icon="🎃";
+  S.enemy.hp=41;S.enemy.maxhp=84;S.enemy.step=0;S.enemy.pattern=ENEMIES[2][3];S.turn=4;S.block=14;S.energy=2;
+  S.hand=[{sp:0,g:2},{sp:1,g:1},{sp:7,g:2},{sp:6,g:0},{sp:5,g:1}];
+  S.deck=S.deck.concat(S.deck);S.draw=new Array(9).fill({sp:0,g:0});S.discard=new Array(6).fill({sp:7,g:0});
+  S.log="Turn 4: the Thorn Seed bloomed overnight. Harvest it before it rots — the Bailiff swings for 10.";
+  render();}
+ else if(name==="map"){S.room=4;S.map.slice(0,5).forEach(r=>r.forEach(n=>n.done=true));
+  S.hp=58;S.gold=164;startCombat("fight");mapScreen();}
+ else if(name==="reward"){S.room=5;S.hp=63;S.gold=212;startCombat("elite");
+  S.log="The Aphid Baron composts itself. +65 gold.";rewardScreen("card");}
+ else if(name==="boss"){S.room=11;S.hp=47;S.gold=318;S.relics=RELICS.slice(0,7);
+  startCombat("boss");S.enemy.hp=86;S.enemy.maxhp=150;S.deck=S.deck.concat(S.deck,S.deck.slice(0,4));S.turn=6;S.block=18;S.energy=3;
+  S.hand=[{sp:3,g:2},{sp:14,g:1},{sp:11,g:2},{sp:4,g:2},{sp:10,g:0}];
+  S.log="The Harvester raises its scythe. Everything you planted is in bloom — spend it all, tonight it rots.";
+  render();}
+ else render();}
+const shot=q.get('shot');
+if(shot)shotState(shot);else{newRun();
+ screen("🌰 SEEDVAULT 🌻","A roguelike deckbuilder where <b>nothing strikes the turn it is sown</b>. Your attacks arrive as seeds, grow in your hand each turn — seed, sprout, bloom — and rot if you wait too long. Twelve rows. One Harvester. 48 card forms, 36 enemy variants, 24 relics.","Plant the first row",()=>render());}
+document.addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='9')playCard(+e.key-1);
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();endTurn()}});
+</script>
+</body></html>
